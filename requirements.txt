@@ -1,0 +1,9 @@
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+PyMySQL>=1.1
+cryptography>=41.0   # needed by PyMySQL for MySQL 8 default login (caching_sha2_password)
+requests>=2.31
+jupyter>=1.0
+python-dotenv>=1.0
