@@ -77,7 +77,8 @@ def build_orders(items: pd.DataFrame) -> pd.DataFrame:
     df["delivery_days"] = (df["order_delivered_customer_date"] - df["order_purchase_timestamp"]).dt.days.where(delivered)
     df["days_late"] = (df["order_delivered_customer_date"].dt.normalize()
                        - df["order_estimated_delivery_date"].dt.normalize()).dt.days.where(delivered)
-    df["is_late"] = (df["order_delivered_customer_date"] > df["order_estimated_delivery_date"]).where(delivered)
+    # Late = delivered after the promised calendar day (the estimate has no time of day)
+    df["is_late"] = (df["days_late"] > 0).where(delivered)
     df["in_full_months"] = df["order_purchase_timestamp"].between("2017-01-01", "2018-08-31 23:59:59")
     return df
 

@@ -12,11 +12,11 @@ RFM customer segmentation, and a Power BI dashboard.
 
 | # | Finding | Number |
 | --- | --- | --- |
-| 1 | **Late delivery destroys ratings.** Late orders average 2.57 stars vs 4.29 on time, and 54% of late orders get a 1-2 star review (vs 9%). | t-test p < 0.001 |
+| 1 | **Late delivery destroys ratings.** Late orders average 2.27 stars vs 4.29 on time, and 62% of late orders get a 1-2 star review (vs 9%). | t-test p < 0.001 |
 | 2 | **Strong growth.** Revenue for Jan-Aug 2018 was **138% higher** than Jan-Aug 2017. | R$13.5M total revenue |
 | 3 | **Black Friday peak.** November 2017 was the best month: **+52%** vs October. | R$1.0M in one month |
 | 4 | **Revenue is concentrated.** **18 of 74** categories make up 80% of revenue; health & beauty leads with 9.3%. | Pareto |
-| 5 | **The Northeast is underserved.** Alagoas (AL) has a **23% late rate** and 24-day average delivery, vs 5.8% and 8 days in São Paulo. | 8.0% late overall |
+| 5 | **The Northeast is underserved.** Alagoas (AL) has a **21% late rate** and 24-day average delivery, vs 4.4% and 8 days in São Paulo. | 6.7% late overall |
 | 6 | **Almost nobody comes back.** Only **3.0%** of customers ordered more than once. | 94,983 customers |
 | 7 | **A win-back opportunity.** The "At Risk (High Value)" segment is **14.8% of customers but 28.9% of revenue**, and hasn't ordered in ~13 months. | RFM |
 
@@ -27,6 +27,16 @@ All numbers are computed by the code: see [`reports/findings.md`](reports/findin
 2. Run a win-back campaign for the 14,013 "At Risk (High Value)" customers.
 3. Launch a loyalty / second-purchase offer: repeat buyers spend **~1.9x more** (R$260 vs R$138).
 4. Plan stock, logistics and marketing around November and the top 18 categories.
+
+---
+
+## Power BI dashboard
+
+![Power BI dashboard](reports/figures/powerbi_dashboard.png)
+
+Open `powerbi/ecommerce_dashboard.pbip` in Power BI Desktop after running the pipeline. Set the `DataFolder`
+parameter (**Transform data > Edit parameters**) to the full path of your `data/processed/` folder, ending
+with a backslash, then click **Refresh**.
 
 ---
 
@@ -61,6 +71,7 @@ E-Commerce-Sales-Customer-Analytics/
 ├── notebooks/
 │   └── ecommerce_analysis.ipynb   # the full analysis story, with outputs
 ├── powerbi/
+│   ├── ecommerce_dashboard.pbip  # the dashboard (Power BI project)
 │   └── POWERBI_GUIDE.md      # dashboard layout and DAX measures
 └── reports/
     ├── figures/              # chart images
@@ -89,7 +100,7 @@ including strict `ONLY_FULL_GROUP_BY` mode.
 
 ```sql
 -- Does late delivery hurt review scores?
-SELECT CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+SELECT CASE WHEN DATEDIFF(o.order_delivered_customer_date, o.order_estimated_delivery_date) > 0
             THEN 'Late' ELSE 'On time' END       AS delivery_status,
        COUNT(*)                                  AS orders,
        ROUND(AVG(r.review_score), 2)             AS avg_review_score,
@@ -103,6 +114,7 @@ GROUP BY delivery_status;
 ## Data cleaning decisions
 
 - Canceled and unavailable orders (1.2%) are excluded from revenue.
+- An order is **late** only if delivered after the promised calendar day.
 - Trends use full months only: **Jan 2017 - Aug 2018** (2016 and Sep-Oct 2018 are incomplete).
 - `customer_unique_id` is used as the real customer (`customer_id` changes per order).
 - `review_id` is not unique in the source (814 repeats), so the table key is `(review_id, order_id)`;

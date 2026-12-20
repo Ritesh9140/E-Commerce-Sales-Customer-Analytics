@@ -21,3 +21,6 @@ Thumbs.db
 
 # Power BI temp files
 *.pbix.bak
+
+# Power BI project cache
+powerbi/**/.pbi/

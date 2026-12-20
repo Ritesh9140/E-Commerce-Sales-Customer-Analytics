@@ -50,7 +50,7 @@ Avg Review Score = AVERAGE ( orders_master[review_score] )
 
 Bad Review % =
 DIVIDE (
-    CALCULATE ( COUNTROWS ( orders_master ), orders_master[review_score] <= 2 ),
+    CALCULATE ( COUNTROWS ( orders_master ), orders_master[review_score] <= 2, NOT ISBLANK ( orders_master[review_score] ) ),
     CALCULATE ( COUNTROWS ( orders_master ), NOT ISBLANK ( orders_master[review_score] ) )
 )
 
@@ -80,5 +80,5 @@ late orders in orange). Add a title text box: "Olist E-Commerce Performance 2017
 ## 5. What to say about it in an interview
 
 - "Cards show the KPIs; slicers let a manager filter by year, state and payment type."
-- "The delivery chart shows late orders average about 2.6 stars vs 4.3 on time."
+- "The delivery chart shows late orders average about 2.3 stars vs 4.3 on time."
 - "The RFM chart shows a high-value group that hasn't ordered in over a year: a win-back target."

@@ -10,12 +10,12 @@
 | Peak month | 2017-11 (+52% vs previous month) |
 | Categories making up 80% of revenue | 18 of 74 |
 | Top category | health_beauty (9.3% of revenue) |
-| Delivered orders that arrived late | 8.0% |
-| Avg review: on time vs late | 4.29 vs 2.57 |
-| 1-2 star reviews: on time vs late | 9.2% vs 54.1% |
+| Delivered orders that arrived late | 6.7% |
+| Avg review: on time vs late | 4.29 vs 2.27 |
+| 1-2 star reviews: on time vs late | 9.3% vs 62.4% |
 | Avg review when 8+ days late | 1.70 |
-| Worst state for late delivery | AL (23.4% late, 24 days avg) |
-| SP late rate / avg delivery days | 5.8% / 8 days |
+| Worst state for late delivery | AL (20.8% late, 24 days avg) |
+| SP late rate / avg delivery days | 4.4% / 8 days |
 | Customers who bought more than once | 3.0% |
 | 'At Risk (High Value)' customers | 14,013 (14.8% of customers, 28.9% of revenue) |
 | Busiest hour slot | Tuesday 14:00 |

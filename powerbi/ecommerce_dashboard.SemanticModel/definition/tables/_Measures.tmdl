@@ -1,0 +1,53 @@
+table _Measures
+
+	measure 'Valid Orders' = CALCULATE ( DISTINCTCOUNT ( orders_master[order_id] ), orders_master[is_valid] = TRUE (), NOT ISBLANK ( orders_master[revenue] ) )
+		formatString: #,0
+
+	measure 'Revenue' = CALCULATE ( SUM ( orders_master[revenue] ), orders_master[is_valid] = TRUE () )
+		formatString: R$ #,0
+
+	measure 'Avg Order Value' = DIVIDE ( [Revenue], [Valid Orders] )
+		formatString: R$ #,0.00
+
+	measure 'Customers' = CALCULATE ( DISTINCTCOUNT ( orders_master[customer_unique_id] ), orders_master[is_valid] = TRUE (), NOT ISBLANK ( orders_master[revenue] ) )
+		formatString: #,0
+
+	measure 'Late Delivery %' = DIVIDE ( CALCULATE ( COUNTROWS ( orders_master ), KEEPFILTERS ( orders_master[is_late] = TRUE () ) ), CALCULATE ( COUNTROWS ( orders_master ), KEEPFILTERS ( NOT ISBLANK ( orders_master[is_late] ) ) ) )
+		formatString: 0.0%
+
+	measure 'Avg Review Score' = AVERAGE ( orders_master[review_score] )
+		formatString: 0.00
+
+	measure 'Bad Review %' = DIVIDE ( CALCULATE ( COUNTROWS ( orders_master ), KEEPFILTERS ( orders_master[review_score] <= 2 && NOT ISBLANK ( orders_master[review_score] ) ) ), CALCULATE ( COUNTROWS ( orders_master ), KEEPFILTERS ( NOT ISBLANK ( orders_master[review_score] ) ) ) )
+		formatString: 0.0%
+
+	measure 'Review Score by Delivery' = CALCULATE ( [Avg Review Score], KEEPFILTERS ( NOT ISBLANK ( orders_master[delivery_status] ) ) )
+		formatString: 0.00
+
+	measure 'Revenue (Full Months)' = CALCULATE ( [Revenue], KEEPFILTERS ( orders_master[in_full_months] = TRUE () ) )
+		formatString: R$ #,0
+
+	measure 'Revenue MoM %' = VAR PrevRev = CALCULATE ( [Revenue], DATEADD ( 'Date'[Date], -1, MONTH ) ) RETURN DIVIDE ( [Revenue] - PrevRev, PrevRev )
+		formatString: 0.0%
+
+	measure 'Category Revenue' = CALCULATE ( SUM ( order_items_enriched[price] ), orders_master[is_valid] = TRUE () )
+		formatString: R$ #,0
+
+	measure 'Top 10 Category Revenue' = IF ( RANKX ( ALLSELECTED ( order_items_enriched[category] ), [Category Revenue] ) <= 10, [Category Revenue] )
+		formatString: R$ #,0
+
+	measure 'Share of Customers' = DIVIDE ( COUNTROWS ( customers_rfm ), CALCULATE ( COUNTROWS ( customers_rfm ), ALL ( customers_rfm ) ) )
+		formatString: 0.0%
+
+	measure 'Share of Revenue' = DIVIDE ( SUM ( customers_rfm[monetary] ), CALCULATE ( SUM ( customers_rfm[monetary] ), ALL ( customers_rfm ) ) )
+		formatString: 0.0%
+
+	column Unused
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Unused
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Unused = text], {})

@@ -1,0 +1,170 @@
+table orders_master
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column order_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+	column order_approved_at
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+	column customer_unique_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column customer_zip_code_prefix
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_zip_code_prefix
+
+	column customer_city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_city
+
+	column customer_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column n_items
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: n_items
+
+	column revenue
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column freight
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: freight
+
+	column n_sellers
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: n_sellers
+
+	column main_category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: main_category
+
+	column payment_total
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: payment_total
+
+	column payment_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: payment_type
+
+	column installments
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: installments
+
+	column review_score
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column is_valid
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_valid
+
+	column purchase_month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: purchase_month
+
+	column purchase_weekday
+		dataType: string
+		summarizeBy: none
+		sourceColumn: purchase_weekday
+
+	column purchase_hour
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: purchase_hour
+
+	column delivery_days
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column days_late
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: days_late
+
+	column is_late
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column in_full_months
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: in_full_months
+
+	column purchase_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+	column delivery_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: delivery_status
+
+	partition orders_master = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "orders_master.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"order_id", type text}, {"customer_id", type text}, {"order_status", type text}, {"order_purchase_timestamp", type datetime}, {"order_approved_at", type datetime}, {"order_delivered_carrier_date", type datetime}, {"order_delivered_customer_date", type datetime}, {"order_estimated_delivery_date", type datetime}, {"customer_unique_id", type text}, {"customer_zip_code_prefix", type text}, {"customer_city", type text}, {"customer_state", type text}, {"n_items", Int64.Type}, {"revenue", Currency.Type}, {"freight", Currency.Type}, {"n_sellers", Int64.Type}, {"main_category", type text}, {"payment_total", Currency.Type}, {"payment_type", type text}, {"installments", Int64.Type}, {"review_score", Int64.Type}, {"is_valid", type logical}, {"purchase_month", type text}, {"purchase_weekday", type text}, {"purchase_hour", Int64.Type}, {"delivery_days", Int64.Type}, {"days_late", Int64.Type}, {"is_late", type logical}, {"in_full_months", type logical}}, "en-US"),
+				    WithDate = Table.AddColumn(Typed, "purchase_date", each DateTime.Date([order_purchase_timestamp]), type date),
+				    WithStatus = Table.AddColumn(WithDate, "delivery_status", each if [is_late] = null then null else if [is_late] then "Late" else "On time", type text)
+				in
+				    WithStatus

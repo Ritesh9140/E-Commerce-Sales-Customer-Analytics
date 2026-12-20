@@ -1,0 +1,12 @@
+relationship d178a4bd-1518-49e6-9833-99520ee88f82
+	fromColumn: order_items_enriched.order_id
+	toColumn: orders_master.order_id
+
+relationship 00f7eaa7-8b6c-4e3d-abf7-851711ca0e88
+	fromColumn: orders_master.customer_unique_id
+	toColumn: customers_rfm.customer_unique_id
+
+relationship 3f0f7728-b7c0-46cd-be69-83b3fcc527ca
+	fromColumn: orders_master.purchase_date
+	toColumn: Date.Date
+
